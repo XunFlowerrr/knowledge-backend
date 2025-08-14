@@ -6,6 +6,7 @@ import { ingestFile } from "./ingest.js";
 import { getOrCreateCollection } from "./chromadb.js";
 import { generateAnswer, getModels } from "./ollama.js";
 import { listDocuments, getStats } from "./manifest.js";
+import fs from "fs/promises";
 
 const upload = multer({ dest: "uploads/" });
 const app = express();
@@ -58,6 +59,28 @@ app.get("/stats", async (_req, res) => {
     res.json(await getStats());
   } catch (e) {
     res.status(500).json({ error: e.message });
+  }
+});
+
+// Retrieve full document content by index (position in manifest list)
+app.get("/doc/:index", async (req, res) => {
+  try {
+    const idx = parseInt(req.params.index, 10);
+    const docs = await listDocuments();
+    if (Number.isNaN(idx) || idx < 0 || idx >= docs.length) {
+      return res.status(404).json({ ok: false, error: "Document not found" });
+    }
+    const doc = docs[idx];
+    const content = await fs.readFile(doc.storedPath, "utf8");
+    res.json({
+      ok: true,
+      index: idx,
+      filename: doc.filename,
+      content,
+      meta: doc,
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
   }
 });
 
