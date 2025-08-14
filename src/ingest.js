@@ -4,6 +4,7 @@ import { v4 as uuidv4 } from "uuid";
 import { getOrCreateCollection } from "./chromadb.js";
 import { embed } from "./ollama.js";
 import { chunkText } from "./util.js";
+import { recordDocument } from "./manifest.js";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 
@@ -20,6 +21,13 @@ export async function ingestFile(filePath, originalName) {
     metadatas: chunks.map((_, i) => ({ source: originalName, chunk_index: i })),
     documents: chunks,
     embeddings,
+  });
+  await recordDocument({
+    filename: originalName,
+    storedPath: destPath,
+    chunks: chunks.length,
+    size: raw.length,
+    ingestedAt: new Date().toISOString(),
   });
   return { chunks: chunks.length };
 }

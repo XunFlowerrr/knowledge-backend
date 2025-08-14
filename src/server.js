@@ -5,6 +5,7 @@ import multer from "multer";
 import { ingestFile } from "./ingest.js";
 import { getOrCreateCollection } from "./chromadb.js";
 import { generateAnswer, getModels } from "./ollama.js";
+import { listDocuments, getStats } from "./manifest.js";
 
 const upload = multer({ dest: "uploads/" });
 const app = express();
@@ -40,6 +41,22 @@ app.post("/query", async (req, res) => {
     res.json({ answer, results });
   } catch (e) {
     console.error(e);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.get("/docs", async (_req, res) => {
+  try {
+    res.json({ ok: true, docs: await listDocuments() });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
+  }
+});
+
+app.get("/stats", async (_req, res) => {
+  try {
+    res.json(await getStats());
+  } catch (e) {
     res.status(500).json({ error: e.message });
   }
 });
