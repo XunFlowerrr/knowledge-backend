@@ -1,9 +1,10 @@
+import "dotenv/config";
 import ollama from "ollama";
 
 // Allow overriding models through env variables
 const EMBED_MODEL = process.env.EMBED_MODEL || "nomic-embed-text"; // embedding model
-const GEN_MODEL =
-  process.env.LLM_MODEL || process.env.GEN_MODEL || "gpt-oss:20b"; // generation model
+// const GEN_MODEL = process.env.LLM_MODEL || "gpt-oss:20b"; // generation model
+const GEN_MODEL = "gemma3:4b"; // generation model
 
 export async function embed(texts) {
   const embeddings = [];
